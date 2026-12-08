@@ -1,0 +1,234 @@
+#!/usr/bin/env bash
+# pi-wifi - switch wifi networks or host an access point (NetworkManager)
+
+if [[ $EUID -ne 0 ]]; then
+	exec sudo "$0" "$@"
+fi
+
+# keep running if our ssh session drops while the wifi changes
+trap '' HUP
+
+wifi_dev="wlan0"
+ap_dev="wlan0"
+
+ap_con="pi-ap"
+ap_ssid="octal-ap"
+ap_pass="change-me-123"
+ap_channel=6
+ap_ip="10.42.0.1/24"
+ap_fallback="no"
+
+config_file="/etc/pi-wifi.conf"
+
+if [[ -f "$config_file" ]]; then
+	source "$config_file"
+fi
+
+config_set() {
+	local key="$1"
+	local value="$2"
+	
+	touch "$config_file"
+	chmod 600 "$config_file"
+	
+	sed -i "/^$key=/d" "$config_file"
+	printf '%s=%q\n' "$key" "$value" >> "$config_file"
+}
+
+ap_exists() {
+	nmcli -t -f NAME connection show | grep -qx "$ap_con"
+}
+
+ap_is_active() {
+	nmcli -t -f NAME connection show --active | grep -qx "$ap_con"
+}
+
+ap_create() {
+	local auto="no"
+	
+	if [[ "$ap_fallback" == "yes" ]]; then
+		auto="yes"
+	fi
+	
+	nmcli connection delete "$ap_con" &> /dev/null
+	
+	nmcli connection add type wifi ifname "$ap_dev" con-name "$ap_con" ssid "$ap_ssid" \
+		connection.autoconnect "$auto" \
+		connection.autoconnect-priority -100 \
+		802-11-wireless.mode ap \
+		802-11-wireless.band bg \
+		802-11-wireless.channel "$ap_channel" \
+		ipv4.method shared \
+		ipv4.addresses "$ap_ip" \
+		ipv6.method disabled \
+		wifi-sec.key-mgmt wpa-psk \
+		wifi-sec.proto rsn \
+		wifi-sec.pairwise ccmp \
+		wifi-sec.group ccmp \
+		wifi-sec.psk "$ap_pass" > /dev/null
+}
+
+usage() {
+	echo "pi-wifi status"
+	echo "pi-wifi scan"
+	echo "pi-wifi list"
+	echo "pi-wifi add <ssid> [password] [priority]"
+	echo "pi-wifi connect <ssid>"
+	echo "pi-wifi forget <ssid>"
+	echo "pi-wifi ap on | off | set <ssid> <password>"
+	echo "pi-wifi fallback on | off"
+}
+
+cmd_status() {
+	nmcli -f DEVICE,TYPE,STATE,CONNECTION device status | grep -E "DEVICE|wifi|ethernet"
+	echo
+	ip -4 -br addr show | grep -v "^lo"
+}
+
+cmd_scan() {
+	if ap_is_active && [[ "$ap_dev" == "$wifi_dev" ]]; then
+		echo "can't scan while hosting an access point on $wifi_dev (run: pi-wifi ap off)"
+		exit 1
+	fi
+	
+	nmcli device wifi rescan ifname "$wifi_dev" &> /dev/null
+	sleep 3
+	nmcli -f IN-USE,SSID,SIGNAL,SECURITY device wifi list ifname "$wifi_dev"
+}
+
+cmd_list() {
+	nmcli -f NAME,TYPE,AUTOCONNECT,AUTOCONNECT-PRIORITY,ACTIVE connection show | awk 'NR == 1 || /wifi/'
+}
+
+cmd_add() {
+	local ssid="$1"
+	local pass="$2"
+	local priority="${3:-0}"
+	
+	if [[ -z "$ssid" ]]; then
+		usage
+		exit 1
+	fi
+	
+	if [[ -z "$pass" ]]; then
+		read -rsp "password (blank = open network): " pass
+		echo
+	fi
+	
+	nmcli connection delete "$ssid" &> /dev/null
+	
+	local args=(connection add type wifi ifname "$wifi_dev" con-name "$ssid" ssid "$ssid"
+		connection.autoconnect yes connection.autoconnect-priority "$priority")
+	
+	if [[ -n "$pass" ]]; then
+		args+=(wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$pass")
+	fi
+	
+	nmcli "${args[@]}" > /dev/null && echo "saved $ssid (priority $priority, higher connects first)"
+}
+
+cmd_forget() {
+	if [[ -z "$1" ]]; then
+		usage
+		exit 1
+	fi
+	
+	nmcli connection delete "$1"
+}
+
+cmd_connect() {
+	local ssid="$1"
+	
+	if [[ -z "$ssid" ]]; then
+		usage
+		exit 1
+	fi
+	
+	if ! nmcli -t -f NAME connection show | grep -qx "$ssid"; then
+		echo "no saved network called $ssid (run: pi-wifi add $ssid)"
+		exit 1
+	fi
+	
+	echo "switching to $ssid - ssh may drop, reconnect in a few seconds"
+	
+	if ! nmcli connection up "$ssid" ifname "$wifi_dev"; then
+		echo "couldn't join $ssid, starting the access point so you aren't locked out"
+		cmd_ap on
+	fi
+}
+
+cmd_ap() {
+	case "$1" in
+		on)
+			if ! ap_exists; then
+				ap_create
+			fi
+			
+			echo "starting $ap_ssid - reconnect to it, then: ssh ${SUDO_USER:-$USER}@${ap_ip%/*}"
+			nmcli connection up "$ap_con" ifname "$ap_dev"
+			;;
+		off)
+			nmcli connection down "$ap_con"
+			nmcli device connect "$wifi_dev"
+			;;
+		set)
+			if [[ -z "$2" || ${#3} -lt 8 ]]; then
+				echo "usage: pi-wifi ap set <ssid> <password, 8+ characters>"
+				exit 1
+			fi
+			
+			ap_ssid="$2"
+			ap_pass="$3"
+			
+			config_set ap_ssid "$ap_ssid"
+			config_set ap_pass "$ap_pass"
+			
+			ap_create
+			echo "access point is now $ap_ssid (run: pi-wifi ap on)"
+			;;
+		*)
+			usage
+			;;
+	esac
+}
+
+cmd_fallback() {
+	if [[ "$1" != "on" && "$1" != "off" ]]; then
+		usage
+		exit 1
+	fi
+	
+	if [[ "$1" == "on" ]]; then
+		ap_fallback="yes"
+	else
+		ap_fallback="no"
+	fi
+	
+	config_set ap_fallback "$ap_fallback"
+	
+	if ap_exists; then
+		nmcli connection modify "$ap_con" connection.autoconnect "$ap_fallback" connection.autoconnect-priority -100
+	else
+		ap_create
+	fi
+	
+	echo "fallback $1: access point starts on its own when no saved network is in range"
+}
+
+cmd="${1:-status}"
+
+if [[ $# -gt 0 ]]; then
+	shift
+fi
+
+case "$cmd" in
+	status) cmd_status ;;
+	scan) cmd_scan ;;
+	list) cmd_list ;;
+	add) cmd_add "$@" ;;
+	connect) cmd_connect "$@" ;;
+	forget) cmd_forget "$@" ;;
+	ap) cmd_ap "$@" ;;
+	fallback) cmd_fallback "$@" ;;
+	*) usage ;;
+esac

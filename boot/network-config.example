@@ -1,0 +1,16 @@
+version: 2
+renderer: networkd
+
+ethernets:
+  eth0:
+    dhcp4: true
+    optional: true
+
+wifis:
+  wlan0:
+    dhcp4: true
+    optional: true
+    regulatory-domain: "US"
+    access-points:
+      "Titan":
+        password: "CHANGE_HOTSPOT_PASSWORD"

@@ -1,0 +1,34 @@
+#cloud-config
+
+hostname: octal
+manage_etc_hosts: true
+timezone: America/Los_Angeles
+locale: en_US.UTF-8
+
+users:
+  - name: ben
+    gecos: ben
+    shell: /bin/bash
+    groups: [adm, sudo, dialout, plugdev, video]
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPtCi0aVbo2Dh4rHHUcXxpRJ5dZMlwZI4uE/tEFi4UFz fifth@Andromeda
+
+chpasswd:
+  expire: false
+  users:
+    - name: ben
+      password: CHANGE_PASSWORD
+      type: text
+
+ssh_pwauth: true
+
+package_update: true
+packages:
+  - avahi-daemon
+  - openssh-server
+
+runcmd:
+  - systemctl enable --now ssh
+  - systemctl enable --now avahi-daemon

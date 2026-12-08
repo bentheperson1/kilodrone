@@ -1,0 +1,3 @@
+boot/user-data
+boot/network-config
+*.conf
