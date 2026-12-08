@@ -1,0 +1,35 @@
+[0.959s] Invoking command in '/home/ben/kilodrone/drone_ws/src/drone_control': PYTHONPATH=/home/ben/kilodrone/drone_ws/build/drone_control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/ben/kilodrone/drone_ws/install/drone_control/lib/python3.14/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/drone_control build --build-base /home/ben/kilodrone/drone_ws/build/drone_control/build install --record /home/ben/kilodrone/drone_ws/build/drone_control/install.log --install-scripts $base/lib/drone_control --single-version-externally-managed install_data
+[1.274s] running egg_info
+[1.291s] creating ../../build/drone_control/drone_control.egg-info
+[1.292s] writing ../../build/drone_control/drone_control.egg-info/PKG-INFO
+[1.292s] writing dependency_links to ../../build/drone_control/drone_control.egg-info/dependency_links.txt
+[1.293s] writing entry points to ../../build/drone_control/drone_control.egg-info/entry_points.txt
+[1.293s] writing requirements to ../../build/drone_control/drone_control.egg-info/requires.txt
+[1.293s] writing top-level names to ../../build/drone_control/drone_control.egg-info/top_level.txt
+[1.293s] writing manifest file '../../build/drone_control/drone_control.egg-info/SOURCES.txt'
+[1.333s] reading manifest file '../../build/drone_control/drone_control.egg-info/SOURCES.txt'
+[1.334s] writing manifest file '../../build/drone_control/drone_control.egg-info/SOURCES.txt'
+[1.335s] running build
+[1.335s] running build_py
+[1.335s] creating /home/ben/kilodrone/drone_ws/build/drone_control/build/lib/drone_control
+[1.335s] copying drone_control/telemetry_node.py -> /home/ben/kilodrone/drone_ws/build/drone_control/build/lib/drone_control
+[1.335s] copying drone_control/__init__.py -> /home/ben/kilodrone/drone_ws/build/drone_control/build/lib/drone_control
+[1.336s] copying drone_control/py.typed -> /home/ben/kilodrone/drone_ws/build/drone_control/build/lib/drone_control
+[1.336s] running install
+[1.342s] running install_lib
+[1.361s] creating /home/ben/kilodrone/drone_ws/install/drone_control/lib/python3.14/site-packages/drone_control
+[1.361s] copying /home/ben/kilodrone/drone_ws/build/drone_control/build/lib/drone_control/telemetry_node.py -> /home/ben/kilodrone/drone_ws/install/drone_control/lib/python3.14/site-packages/drone_control
+[1.361s] copying /home/ben/kilodrone/drone_ws/build/drone_control/build/lib/drone_control/__init__.py -> /home/ben/kilodrone/drone_ws/install/drone_control/lib/python3.14/site-packages/drone_control
+[1.361s] copying /home/ben/kilodrone/drone_ws/build/drone_control/build/lib/drone_control/py.typed -> /home/ben/kilodrone/drone_ws/install/drone_control/lib/python3.14/site-packages/drone_control
+[1.362s] byte-compiling /home/ben/kilodrone/drone_ws/install/drone_control/lib/python3.14/site-packages/drone_control/telemetry_node.py to telemetry_node.cpython-314.pyc
+[1.362s] byte-compiling /home/ben/kilodrone/drone_ws/install/drone_control/lib/python3.14/site-packages/drone_control/__init__.py to __init__.cpython-314.pyc
+[1.362s] running install_data
+[1.363s] creating /home/ben/kilodrone/drone_ws/install/drone_control/share/ament_index/resource_index/packages
+[1.363s] copying resource/drone_control -> /home/ben/kilodrone/drone_ws/install/drone_control/share/ament_index/resource_index/packages
+[1.363s] copying package.xml -> /home/ben/kilodrone/drone_ws/install/drone_control/share/drone_control
+[1.363s] running install_egg_info
+[1.382s] Copying ../../build/drone_control/drone_control.egg-info to /home/ben/kilodrone/drone_ws/install/drone_control/lib/python3.14/site-packages/drone_control-0.0.0-py3.14.egg-info
+[1.383s] running install_scripts
+[1.477s] Installing telemetry_node script to /home/ben/kilodrone/drone_ws/install/drone_control/lib/drone_control
+[1.477s] writing list of installed files to '/home/ben/kilodrone/drone_ws/build/drone_control/install.log'
+[1.569s] Invoked command in '/home/ben/kilodrone/drone_ws/src/drone_control' returned '0': PYTHONPATH=/home/ben/kilodrone/drone_ws/build/drone_control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/ben/kilodrone/drone_ws/install/drone_control/lib/python3.14/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/drone_control build --build-base /home/ben/kilodrone/drone_ws/build/drone_control/build install --record /home/ben/kilodrone/drone_ws/build/drone_control/install.log --install-scripts $base/lib/drone_control --single-version-externally-managed install_data

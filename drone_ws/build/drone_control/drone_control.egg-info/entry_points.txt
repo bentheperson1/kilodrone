@@ -1,0 +1,2 @@
+[console_scripts]
+telemetry_node = drone_control.telemetry_node:main
