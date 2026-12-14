@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-package_name = 'drone_control'
+package_name = 'kilo_flight'
 
 setup(
     name=package_name,
@@ -25,7 +25,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'flight_controller_node = drone_control.flight_controller_node:main'
+            'mavsdk_bridge = kilo_flight.mavsdk_bridge:main'
         ],
     },
 )

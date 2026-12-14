@@ -1,0 +1,4 @@
+/**:
+  mavsdk_bridge:
+    ros__parameters:
+      mavlink_address: "serial:///dev/ttyUSB0:57600"

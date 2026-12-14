@@ -1,3 +1,14 @@
 boot/user-data
 boot/network-config
 *.conf
+
+drone_ws/build/
+drone_ws/install/
+drone_ws/log/
+drone_ws/.vscode/*
+!drone_ws/.vscode/settings.json
+__pycache__/
+*.pyc
+
+.vscode/
+*/.vscode
