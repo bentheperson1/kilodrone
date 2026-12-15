@@ -1,0 +1,4 @@
+/**:
+  mavsdk_bridge:
+    ros__parameters:
+      mavlink_address: "udpin://0.0.0.0:14540"

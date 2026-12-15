@@ -1,0 +1,9 @@
+# hardware overrides. ttyUSB0 = MAVLink (see kilo.yaml), ttyUSB1 = XRCE-DDS
+services:
+  companion:
+    environment:
+      KILO_CONFIG: kilo.yaml
+      AGENT_ARGS: serial --dev /dev/ttyUSB1 -b 921600
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0
+      - /dev/ttyUSB1:/dev/ttyUSB1

@@ -1,0 +1,26 @@
+services:
+  companion:
+    build:
+      context: .
+      args:
+        ROS_DISTRO: ${ROS_DISTRO}
+        PX4_MSGS_BRANCH: ${PX4_MSGS_BRANCH}
+        XRCE_AGENT_VERSION: ${XRCE_AGENT_VERSION}
+        MAVSDK_VERSION: ${MAVSDK_VERSION}
+    image: kilodrone-companion
+    container_name: kilo
+    network_mode: host
+    init: true
+    environment:
+      KILO_CONFIG: sim.yaml
+      AGENT_ARGS: udp4 -p 8888
+    volumes:
+      - ../drone_ws/src:/ws/src
+      - build:/ws/build
+      - install:/ws/install
+      - log:/ws/log
+
+volumes:
+  build:
+  install:
+  log:
