@@ -18,5 +18,5 @@ fi
 
 exec docker compose --env-file versions.env "${files[@]}" run --rm --build --name kilo companion \
 	bash -c 'MicroXRCEAgent $AGENT_ARGS > /tmp/agent.log 2>&1 &
-		colcon build && source install/setup.bash &&
+		colcon build --symlink-install && source install/setup.bash &&
 		exec ros2 launch kilo_bringup kilo.launch.py config:=$KILO_CONFIG'

@@ -7,7 +7,7 @@ ARG MAVSDK_VERSION
 
 RUN apt-get update && apt-get install -y build-essential cmake git python3-pip python3-serial \
 	&& rm -rf /var/lib/apt/lists/*
-RUN pip3 install --no-cache-dir --break-system-packages "mavsdk==${MAVSDK_VERSION}"
+RUN pip3 install --no-cache-dir --break-system-packages "mavsdk==${MAVSDK_VERSION}" watchfiles
 
 # DDS agent: bridges PX4 to ROS 2
 RUN git clone --depth 1 -b "${XRCE_AGENT_VERSION}" https://github.com/eProsima/Micro-XRCE-DDS-Agent.git /tmp/agent \
