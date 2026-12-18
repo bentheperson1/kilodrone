@@ -1,0 +1,3 @@
+{
+    "extraPaths": [".ros_types/ros", ".ros_types/px4"]
+}
