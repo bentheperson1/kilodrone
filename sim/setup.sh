@@ -17,8 +17,7 @@ if [[ "$sim_dir" == /mnt/* ]]; then
 fi
 
 sudo apt-get update
-sudo apt-get install -y git curl docker.io docker-compose-v2 docker-buildx
-sudo usermod -aG docker "$USER"
+sudo apt-get install -y git curl
 
 if [[ ! -d "$px4_dir/.git" ]]; then
 	git clone --recursive --branch "$PX4_VERSION" https://github.com/PX4/PX4-Autopilot.git "$px4_dir"
@@ -30,5 +29,6 @@ else
 fi
 
 bash "$px4_dir/Tools/setup/ubuntu.sh" --no-nuttx
+bash "$sim_dir/companion-setup.sh"
 
 echo "done. run 'wsl --shutdown' in powershell, then reopen ubuntu"

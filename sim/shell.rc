@@ -1,0 +1,7 @@
+# rc file for ./companion.sh shell
+[[ -f "$HOME/.bashrc" ]] && source "$HOME/.bashrc"
+
+if source "$(dirname "${BASH_SOURCE[0]}")/env.sh"; then
+	PS1="(kilo) $PS1"
+	echo "kilo environment ready (ros $ROS_DISTRO)"
+fi

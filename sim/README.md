@@ -1,7 +1,8 @@
 # Kilo sim
 
-PX4 SITL + Gazebo run in WSL (Ubuntu 24.04). The companion container (ROS 2 Jazzy,
-XRCE-DDS agent, px4_msgs, MAVSDK) is the same one the Pi runs.
+PX4 SITL + Gazebo and the companion stack (ROS 2 Jazzy, XRCE-DDS agent,
+px4_msgs, MAVSDK) all run directly in WSL (Ubuntu 24.04). The Pi runs the same
+companion stack natively.
 
 ## New Windows machine
 
@@ -27,12 +28,13 @@ You should see `/fmu/...` topics and `/kilo/telemetry`. Agent output is in `/tmp
 ## Updating
 
 `git pull`, then rerun `setup.sh`. Versions are pinned in `versions.env`;
-keep `PX4_VERSION` and `PX4_MSGS_BRANCH` on the same release.
+keep `PX4_VERSION` and `PX4_MSGS_BRANCH` on the same release. Only the parts
+whose version changed get rebuilt.
 
 ## On the Pi
 
-    sudo apt install docker.io docker-compose-v2 docker-buildx
-    sudo ./sim/companion.sh pi
+    ./sim/companion-setup.sh
+    ./sim/companion.sh pi
 
 Wire a second serial link for XRCE-DDS (for example TELEM2), set `UXRCE_DDS_CFG`
-and that port's baud rate in PX4, and check the device names in `compose.pi.yaml`.
+and that port's baud rate in PX4, and check the device names in `companion.sh`.

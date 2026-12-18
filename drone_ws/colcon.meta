@@ -1,9 +1,0 @@
-{
-    "names": {
-        "drone_control": {
-            "cmake-args": [
-                "-DPython3_EXECUTABLE=/home/ben/kilodrone/drone_ws/venv/bin/python3"
-            ]
-        }
-    }
-}
