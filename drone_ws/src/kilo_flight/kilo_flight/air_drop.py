@@ -211,12 +211,20 @@ def main():
 
 	try:
 		rclpy.spin(node)
-	except SystemExit:
-		pass
-
-	node.destroy_node()
-	rclpy.shutdown()
+	except (KeyboardInterrupt, SystemExit):
+		node.get_logger().info("Shutdown requested, commanding NAV_LAND")
+		
+		if node.is_engaged():
+			# Send land command a few times over UDP/DDS to ensure delivery
+			for _ in range(5):
+				node.send_command(VehicleCommand.VEHICLE_CMD_NAV_LAND, 0.0)
+				rclpy.spin_once(node, timeout_sec=0.05)
+	finally:
+		node.destroy_node()
+		if rclpy.ok():
+			rclpy.shutdown()
 
 
 if __name__ == "__main__":
 	main()
+

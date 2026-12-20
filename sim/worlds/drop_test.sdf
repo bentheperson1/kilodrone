@@ -18,8 +18,16 @@
 				<scene>scene</scene>
 				<ambient_light>0.4 0.4 0.4</ambient_light>
 				<background_color>0.8 0.8 0.8</background_color>
-        
 				<camera_pose>-37.7331 3.1270 13.9630 0.0 0.0462 0.0145</camera_pose>
+			</plugin>
+
+			<plugin filename="EntityContextMenuPlugin" name="Entity context menu">
+				<gz-gui>
+					<property key="state" type="string">floating</property>
+					<property key="width" type="double">5</property>
+					<property key="height" type="double">5</property>
+					<property key="showTitleBar" type="bool">false</property>
+				</gz-gui>
 			</plugin>
 
 			<plugin filename="GzSceneManager" name="Scene Manager">
@@ -42,6 +50,51 @@
 				</gz-gui>
 			</plugin>
 
+						<plugin filename="CameraTracking" name="Camera Tracking">
+				<gz-gui>
+					<property key="resizable" type="bool">false</property>
+					<property key="width" type="double">5</property>
+					<property key="height" type="double">5</property>
+					<property key="state" type="string">floating</property>
+					<property key="showTitleBar" type="bool">false</property>
+				</gz-gui>
+			</plugin>
+
+			<plugin filename="SelectEntities" name="Select Entities">
+				<gz-gui>
+					<anchors target="Select entities">
+						<line own="right" target="right"/>
+						<line own="top" target="top"/>
+					</anchors>
+					<property key="resizable" type="bool">false</property>
+					<property key="width" type="double">5</property>
+					<property key="height" type="double">5</property>
+					<property key="state" type="string">floating</property>
+					<property key="showTitleBar" type="bool">false</property>
+					<property key="cardBackground" type="string">#666666</property>
+				</gz-gui>
+			</plugin>
+
+			<plugin filename="VisualizationCapabilities" name="Visualization Capabilities">
+				<gz-gui>
+					<property key="resizable" type="bool">false</property>
+					<property key="width" type="double">5</property>
+					<property key="height" type="double">5</property>
+					<property key="state" type="string">floating</property>
+					<property key="showTitleBar" type="bool">false</property>
+				</gz-gui>
+			</plugin>
+
+			<plugin filename="MarkerManager" name="Marker manager">
+				<gz-gui>
+					<property key="resizable" type="bool">false</property>
+					<property key="width" type="double">5</property>
+					<property key="height" type="double">5</property>
+					<property key="state" type="string">floating</property>
+					<property key="showTitleBar" type="bool">false</property>
+				</gz-gui>
+			</plugin>
+
 			<plugin filename="WorldControl" name="World control">
 				<gz-gui>
 					<title>World control</title>
@@ -49,7 +102,7 @@
 					<property type="bool" key="resizable">false</property>
 					<property type="double" key="height">72</property>
 					<property type="double" key="z">1</property>
-					<property type="string" key="state">floating</property>
+					<property key="state" type="string">floating</property>
 					<anchors target="3D View">
 						<line own="left" target="left"/>
 						<line own="bottom" target="bottom"/>
@@ -58,6 +111,51 @@
 				<play_pause>true</play_pause>
 				<step>true</step>
 				<start_paused>false</start_paused>
+			</plugin>
+
+			<plugin filename="WorldStats" name="World stats">
+				<gz-gui>
+					<title>World stats</title>
+					<property type="bool" key="showTitleBar">false</property>
+					<property type="bool" key="resizable">false</property>
+					<property type="double" key="height">110</property>
+					<property type="double" key="width">290</property>
+					<property type="double" key="z">1</property>
+					<property type="string" key="state">floating</property>
+					<anchors target="3D View">
+						<line own="right" target="right"/>
+						<line own="bottom" target="bottom"/>
+					</anchors>
+				</gz-gui>
+				<sim_time>true</sim_time>
+				<real_time>true</real_time>
+				<real_time_factor>true</real_time_factor>
+				<iterations>true</iterations>
+			</plugin>
+
+			<plugin filename="TransformControl" name="Transform control">
+				<gz-gui>
+					<property key="resizable" type="bool">false</property>
+					<property key="x" type="double">0</property>
+					<property key="y" type="double">50</property>
+					<property key="width" type="double">250</property>
+					<property key="height" type="double">50</property>
+					<property key="state" type="string">floating</property>
+					<property key="showTitleBar" type="bool">false</property>
+					<property key="cardBackground" type="string">#777777</property>
+				</gz-gui>
+			</plugin>
+
+			<plugin filename="EntityTree" name="Entity tree">
+				<gz-gui>
+					<property type="string" key="state">docked</property>
+				</gz-gui>
+			</plugin>
+
+			<plugin filename="ComponentInspector" name="Component inspector">
+				<gz-gui>
+					<property type="string" key="state">docked</property>
+				</gz-gui>
 			</plugin>
 		</gui>
 		
@@ -174,28 +272,112 @@
 			<self_collide>false</self_collide>
 		</model>
 		
-		<model name="drone_holder">
-			<pose>0 0 10 0 0 0</pose>
+		<model name="carrier_drone">
+			<pose>0 0 25.4 0 0 0</pose>
 			
-			<link name="holder_link">
+			<!-- planar lock: world -> slide_x_link (X only) -> base_link (Y only). there is no Z joint, so Z can't change -->
+			<link name="slide_x_link">
+				<gravity>false</gravity>
+				<enable_wind>false</enable_wind>
+				
 				<inertial>
-					<mass>1</mass>
+					<mass>0.1</mass>
+					<inertia>
+						<ixx>0.001</ixx>
+						<iyy>0.001</iyy>
+						<izz>0.001</izz>
+					</inertia>
 				</inertial>
 			</link>
 			
-			<joint name="holder_to_world" type="fixed">
+			<link name="base_link">
+				<gravity>false</gravity>
+				<enable_wind>false</enable_wind>
+				
+				<inertial>
+					<mass>3.0</mass>
+					<inertia>
+						<ixx>0.37</ixx>
+						<iyy>0.47</iyy>
+						<izz>0.82</izz>
+					</inertia>
+				</inertial>
+				
+				<visual name="frame_visual">
+					<pose>-2.0551 -1.810 0.3922 -1.5708 0 0</pose>
+					<geometry>
+						<mesh>
+							<uri>file:///home/ben/kilodrone/sim/worlds/Assem2_megadrone.STL</uri>
+							<scale>0.003 0.003 0.003</scale>
+						</mesh>
+					</geometry>
+					<material>
+						<ambient>0.3 0.3 0.3 1</ambient>
+						<diffuse>0.6 0.6 0.65 1</diffuse>
+						<specular>0.4 0.4 0.4 1</specular>
+					</material>
+				</visual>
+
+				<collision name="frame_collision">
+					<pose>0 0 0 0 0 0</pose>
+					<geometry>
+						<box>
+							<size>4.066 3.597 0.539</size>
+						</box>
+					</geometry>
+				</collision>
+			</link>
+			
+			<joint name="slide_x_joint" type="prismatic">
 				<parent>world</parent>
-				<child>holder_link</child>
+				<child>slide_x_link</child>
+				<axis>
+					<xyz>1 0 0</xyz>
+					<limit>
+						<lower>-1000</lower>
+						<upper>1000</upper>
+					</limit>
+				</axis>
 			</joint>
 			
+			<joint name="slide_y_joint" type="prismatic">
+				<parent>slide_x_link</parent>
+				<child>base_link</child>
+				<axis>
+					<xyz>0 1 0</xyz>
+					<limit>
+						<lower>-1000</lower>
+						<upper>1000</upper>
+					</limit>
+				</axis>
+			</joint>
+			
+			<plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+				<joint_name>slide_x_joint</joint_name>
+				<topic>/carrier/cmd_vel_x</topic>
+			</plugin>
+			
+			<plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+				<joint_name>slide_y_joint</joint_name>
+				<topic>/carrier/cmd_vel_y</topic>
+			</plugin>
+			
 			<plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
-				<parent_link>holder_link</parent_link>
+				<parent_link>base_link</parent_link>
 				<child_model>x500_0</child_model>
 				<child_link>base_link</child_link>
 				<detach_topic>/drone/detach</detach_topic>
+				<attach_topic>/drone/attach</attach_topic>
 				<suppress_child_warning>true</suppress_child_warning>
 			</plugin>
 		</model>
+		
+		<include>
+			<uri>model://x500</uri>
+			<name>x500_0</name>
+			<pose>0 0 24.85 0 0 0</pose>
+		</include>
+
 		
 		<light name="sunUTC" type="directional">
 			<pose>0 0 500 0 -0 0</pose>
