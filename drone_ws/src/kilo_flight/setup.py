@@ -25,7 +25,10 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'mavsdk_bridge = kilo_flight.mavsdk_bridge:main'
+           # 'mavsdk_bridge = kilo_flight.mavsdk_bridge:main',
+            'offboard_bridge = kilo_flight.offboard_bridge:main',
+            'square_mission = kilo_flight.square_mission:main',
+            'air_drop = kilo_flight.air_drop:main',
         ],
     },
 )
