@@ -13,5 +13,5 @@ ln -sf "$WORLD_SRC" "$PX4_ROOT/Tools/simulation/gz/worlds/drop_test.sdf"
 
 cd "$PX4_ROOT"
 PX4_GZ_WORLD=drop_test \
-PX4_GZ_MODEL_POSE="0,0,25,0,0,0" \
+PX4_GZ_MODEL_POSE="0,0,20,0,0,0" \
 make px4_sitl gz_x500

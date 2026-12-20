@@ -2,6 +2,8 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import Empty
 
+# on activation, send trigger to air drop to spool up payload and then wait for drone to be ready for drop
+# once drone is ready, air drop will send a /drone/detach message to trigger the detach mechanism 
 
 class DetachTriggerNode(Node):
     def __init__(self):

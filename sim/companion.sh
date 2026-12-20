@@ -6,6 +6,7 @@ set -euo pipefail
 
 sim_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ws_dir="$sim_dir/../drone_ws"
+px4_ws_dir="$HOME/px4_ws"
 
 if [[ "${1:-}" == "shell" ]]; then
 	exec bash --rcfile "$sim_dir/shell.rc"
@@ -23,6 +24,9 @@ fi
 # ros setup files reference unset variables, so nounset has to be off while sourcing
 set +u
 source "$sim_dir/env.sh"
+if [[ -f "$px4_ws_dir/install/setup.bash" ]]; then
+	source "$px4_ws_dir/install/setup.bash"
+fi
 set -u
 
 MicroXRCEAgent "${agent_args[@]}" > /tmp/agent.log 2>&1 &
